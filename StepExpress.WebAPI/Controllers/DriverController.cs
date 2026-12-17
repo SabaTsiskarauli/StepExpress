@@ -45,9 +45,9 @@ namespace StepExpress.WebAPI.Controllers
         }
 
 
-        //[HttpPut("{id}")]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDriver(
-        [FromQuery] int id, [FromBody] UpdateDriverDTO updateDriverDTO)
+        int id, [FromBody] UpdateDriverDTO updateDriverDTO)
         {
             await _driverService.UpdateDriverAsync(id, updateDriverDTO);
             return NoContent();
