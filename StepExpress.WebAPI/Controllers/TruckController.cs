@@ -5,7 +5,7 @@ using StepExpress.Domain.Models.DTOs.TruckDTOs;
 
 namespace StepExpress.WebAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     [ApiController]
     public class TruckController : ControllerBase
     {

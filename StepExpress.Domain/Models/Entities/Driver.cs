@@ -15,5 +15,8 @@ namespace StepExpress.Domain.Models.Entities
 
         public ICollection<Route> Routes { get; set; }
 
+        //public int UserId { get; set; }  //fk
+        //public ApplicationUser User { get; set; } //navigation property
+
     }
 }

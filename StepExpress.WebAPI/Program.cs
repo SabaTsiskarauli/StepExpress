@@ -4,6 +4,7 @@ using StepExpress.Application.Profiles;
 using StepExpress.Application.Services.Implementations;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Interfaces;
+using StepExpress.Domain.Models.Entities;
 using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Data;
 using StepExpress.Infrastructure.Repositories;
@@ -38,16 +39,31 @@ namespace StepExpress.WebAPI
             });
 
 
+            //identity
+            builder.Services
+                .AddIdentityCore<ApplicationUser>()
+                .AddEntityFrameworkStores<StepExpressDbContext>();
+
+           builder.Services.AddScoped<IAuthService, AuthService>();
+
+
+
             //services
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IDriverRepository, DriverRepository>();
             builder.Services.AddScoped<IDriverService, DriverService>();
             builder.Services.AddScoped<ITruckRepository, TruckRepository>();
             builder.Services.AddScoped<ITruckService, TruckService>();
+            builder.Services.AddScoped<IRouteRepository, RouteRepository>();
+            builder.Services.AddScoped<IRouteService, RouteService>();
+
+
             builder.Services.AddAutoMapper(cf =>
             {
                 cf.AddProfile<DriverProfile>();
                 cf.AddProfile<TruckProfile>();
+                cf.AddProfile<RouteProfile>();
+                cf.AddProfile<UserProfile>();
             });
 
 
