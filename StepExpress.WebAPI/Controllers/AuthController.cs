@@ -24,24 +24,31 @@ namespace StepExpress.WebAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> Register([FromBody] RegisterDTO registerDTO)
         {
-            var user = _mapper.Map<ApplicationUser>(registerDTO);
-            var result = await _authService.RegisterUserAsync(user, registerDTO.PasswordHash);
-            if (result.Succeeded)
+            try
             {
-                return Ok();
+                var user = _mapper.Map<ApplicationUser>(registerDTO);
+                var result = await _authService.RegisterUserAsync(user, registerDTO.PasswordHash);
+                if (result.Succeeded)
+                {
+                    return Ok();
+                }
+                return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
             }
-            return BadRequest(result.Errors);
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
         {
-            var isLoginSuccessful = await _authService.LoginUser(loginDTO);
-            if (isLoginSuccessful)
+            var authResponse = await _authService.LoginUser(loginDTO);
+            if (authResponse.Token != null)
             {
-                return Ok();
+                return Ok(authResponse);
             }
-            return BadRequest("Invalid credentials");
+            return BadRequest(authResponse.Message);
         }
 
 
