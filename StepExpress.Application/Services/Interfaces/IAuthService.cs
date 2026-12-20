@@ -11,6 +11,7 @@ namespace StepExpress.Application.Services.Interfaces
     {
         Task<IdentityResult> RegisterUserAsync(ApplicationUser user, string password);
         Task<AuthResponseDTO> LoginUser(LoginDTO loginDto);
+        Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshTokenDto);
 
     }
 }

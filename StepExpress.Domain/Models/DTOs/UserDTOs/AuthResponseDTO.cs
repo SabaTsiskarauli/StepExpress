@@ -8,6 +8,8 @@ namespace StepExpress.Domain.Models.DTOs.UserDTOs
     {
         public string Token { get; set; }
         public DateTime ExpiresAt { get; set; }
+        public string RefreshToken { get; set; }
+        public DateTime RefreshTokenExpiryTime { get; set; }
         public string Message { get; set; }
     }
 }
