@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -10,6 +11,7 @@ using StepExpress.Domain.Interfaces;
 using StepExpress.Domain.Models.Entities;
 using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Data;
+using StepExpress.Infrastructure.Identity;
 using StepExpress.Infrastructure.Repositories;
 using System.Text;
 
@@ -17,7 +19,7 @@ namespace StepExpress.WebAPI
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -73,6 +75,7 @@ namespace StepExpress.WebAPI
             //identity
             builder.Services
                 .AddIdentityCore<ApplicationUser>()
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<StepExpressDbContext>();
 
            builder.Services.AddScoped<IAuthService, AuthService>();
@@ -142,6 +145,19 @@ namespace StepExpress.WebAPI
 
 
             app.MapControllers();
+
+
+            //role seeder
+
+            using (var scope = app.Services.CreateScope())
+            {
+                await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
+            }
+
+            //
+
+
+
 
             app.Run();
         }

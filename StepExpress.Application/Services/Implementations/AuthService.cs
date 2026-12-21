@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using StepExpress.Application.Services.Interfaces;
+using StepExpress.Domain.Models.DTOs.RoleDTOs;
 using StepExpress.Domain.Models.DTOs.UserDTOs;
 using StepExpress.Domain.Models.Entities;
 using System;
@@ -150,10 +151,67 @@ namespace StepExpress.Application.Services.Implementations
                 Token = tokenString,
                 ExpiresAt = expiresAt,
                 RefreshToken = refreshToken,
-                RefreshTokenExpiryTime = user.RefreshTokenExpiryTime,
+                RefreshTokenExpiryTime = user.RefreshTokenExpiryTime ?? DateTime.UtcNow.AddDays(7),
             };
         }
 
-       
+
+        public async Task CreateSuperAdminAsync(SuperAdminDTO superAdminDto)
+        {
+            var secretKey = _configuration["SuperAdmin:SecretKey"];
+            if(string.IsNullOrWhiteSpace(secretKey) || superAdminDto.Secret != secretKey)
+            {
+                throw new UnauthorizedAccessException("Invalid secret key for creating super admin.");
+            }
+            var superAdmin = await _userManager.GetUsersInRoleAsync("SuperAdmin");
+            if(superAdmin.Any())
+            {
+                throw new InvalidOperationException("Super admin already exists.");
+            }
+
+            var existingUser = await _userManager.FindByEmailAsync(superAdminDto.Email);
+
+            if (existingUser != null)
+            {
+                throw new Exception("User with this email already exists!");
+            }
+
+
+            //email check
+
+            var user = new ApplicationUser
+        {
+            UserName = superAdminDto.Email,
+            Email = superAdminDto.Email
+        };
+
+            var createUser = await _userManager.CreateAsync(user, superAdminDto.Password);
+
+            if(!createUser.Succeeded)
+            {
+                await _userManager.DeleteAsync(user); // Rollback user creation if role assignment fails
+                throw new Exception("Failed to create super admin user or assign role.");
+            }
+
+
+            var createRole = await _userManager.AddToRoleAsync(user, "SuperAdmin");
+
+            if(!createUser.Succeeded)
+            {
+                await _userManager.DeleteAsync(user); // Rollback user creation if role assignment fails
+                throw new Exception("Failed to create super admin user or assign role.");
+            }
+
+            
+
+
+
+
+        }
+
+
+        
+
+        
     }
 }
