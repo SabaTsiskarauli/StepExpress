@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Models.DTOs.RouteDTOs;
+using StepExpress.Domain.Models.Entities;
 
 namespace StepExpress.WebAPI.Controllers
 {
@@ -14,11 +16,13 @@ namespace StepExpress.WebAPI.Controllers
     {
         private readonly IRouteService _routeService;
         private readonly IMapper _mapper;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public RouteController(IRouteService routeService, IMapper mapper)
+        public RouteController(IRouteService routeService, IMapper mapper, UserManager<IdentityUser> userManager)
         {
             _routeService = routeService;
             _mapper = mapper;
+            _userManager = userManager;
         }
 
         [AllowAnonymous]
@@ -54,6 +58,23 @@ namespace StepExpress.WebAPI.Controllers
         public async Task<IActionResult> UpdateRoute(int id, [FromBody] UpdateRouteDTO updateRouteDTO)
         {
             await _routeService.UpdateRouteAsync(id, updateRouteDTO);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> CompletedRouteByAdmin(int id)
+        {
+            await _routeService.CompleteRouteAsync(id);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Driver")]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> CompleteRouteByDriver(int id)
+        {
+            //var claims = await _userManager.GetClaimsAsync(await _userManager.GetUserAsync(User));
+            await _routeService.CompleteRouteByDriverAsync(id);
             return NoContent();
         }
 

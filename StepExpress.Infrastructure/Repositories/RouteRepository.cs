@@ -58,6 +58,11 @@ namespace StepExpress.Infrastructure.Repositories
 
 
 
+        public void CompleteRoute(Route route)
+        {
+            
+            _context.Routes.Update(route);
+        }
 
 
 

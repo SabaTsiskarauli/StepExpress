@@ -12,5 +12,7 @@ namespace StepExpress.Application.Services.Interfaces
         Task CreateDriverAsync(CreateDriverDTO driverDTO);
         Task UpdateDriverAsync(int id, UpdateDriverDTO driverDTO);
         Task DeleteDriverAsync(int id);
+        Task<DriverDTO> GetDriverByUserIdAsync(int userId);
+        Task<bool> LinkUserToDriver(int driverId, string email);
     }
 }

@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using StepExpress.Application.Services.Interfaces;
 using StepExpress.Domain.Interfaces;
 using StepExpress.Domain.Models.DTOs.DriverDTOs;
+using StepExpress.Domain.Models.DTOs.UserDTOs;
 using StepExpress.Domain.Models.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,13 +16,19 @@ namespace StepExpress.Application.Services.Implementations
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IDriverRepository _driverRepository;
+        private readonly IAuthService _authService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
 
-        public DriverService(IUnitOfWork unitOfWork, IMapper mapper, IDriverRepository driverRepository)
+
+        public DriverService(IUnitOfWork unitOfWork, IMapper mapper, IDriverRepository driverRepository, IAuthService authService, UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _driverRepository = driverRepository;
+            _authService = authService;
+            _userManager = userManager;
+
         }
 
 
@@ -66,6 +74,39 @@ namespace StepExpress.Application.Services.Implementations
             _driverRepository.DeleteDriver(driver);
             await _unitOfWork.SaveChangesAsync();
         }
+
+        public async Task<DriverDTO> GetDriverByUserIdAsync(int userId)
+        {
+            var driver = await _driverRepository.GetDriverByIdAsync(userId);
+            return _mapper.Map<DriverDTO>(driver);
+        }
+
+
+
+        public async Task<bool> LinkUserToDriver(int driverId, string email)
+        {
+            var userEmailDto = new UserEmailDTO { Email = email };
+            var user = await _authService.GetUserByEmail(userEmailDto);
+            if (user == null)
+            {
+                throw new Exception("User not found");
+            }
+            var result = await _driverRepository.LinkUserToDriverAsync(driverId, user.Id);
+            var createRole = await _userManager.AddToRoleAsync(user, "Driver");
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+
+
+
 
     }
 }

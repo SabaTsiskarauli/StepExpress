@@ -12,5 +12,6 @@ namespace StepExpress.Domain.Interfaces
         Task CreateRouteAsync(Route route);
         void UpdateRoute(Route route);
         void DeleteRoute(Route route);
+        void CompleteRoute(Route route);
     }
 }

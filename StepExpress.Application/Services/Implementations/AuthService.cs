@@ -51,6 +51,16 @@ namespace StepExpress.Application.Services.Implementations
 
 
 
+        public async Task<ApplicationUser> GetUserByEmail(UserEmailDTO dto)
+        {
+            return await _userManager.FindByEmailAsync(dto.Email);
+            
+        }
+
+
+
+
+
         public async Task<AuthResponseDTO> LoginUser(LoginDTO loginDto)
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
@@ -66,7 +76,7 @@ namespace StepExpress.Application.Services.Implementations
                     authResponse.Message = "Invalid password!";
                     return authResponse;
             }
-            var response = GenerateJwtToken(user);
+            var response = await GenerateJwtToken(user);
             await _userManager.UpdateAsync(user); // Update the user with the new refresh token and expiry time
 
             return response;
@@ -102,7 +112,7 @@ namespace StepExpress.Application.Services.Implementations
                 await _userManager.UpdateAsync(user);
             }
 
-            var responce = GenerateJwtToken(user);
+            var responce = await GenerateJwtToken(user);
             await _userManager.UpdateAsync(user); // Update the user with the new refresh token and expiry time
             return responce;
 
@@ -113,7 +123,7 @@ namespace StepExpress.Application.Services.Implementations
 
 
 
-        private AuthResponseDTO GenerateJwtToken(ApplicationUser user)
+        private async Task<AuthResponseDTO> GenerateJwtToken(ApplicationUser user)
         {
             var jwtKey = _configuration["Jwt:Key"];
             var issuer = _configuration["Jwt:Issuer"];
@@ -127,6 +137,13 @@ namespace StepExpress.Application.Services.Implementations
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Name, user.UserName)
         };
+
+
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 

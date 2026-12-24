@@ -92,6 +92,45 @@ namespace StepExpress.Application.Services.Implementations
         }
 
 
+        public async Task CompleteRouteAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("Invalid route ID!");
+            }
+            var existingRoute = await _routeRepository.GetRouteByIdAsync(id);
+            if (existingRoute == null)
+            {
+                throw new Exception($"Route with ID {id} not found!");
+            }
+            existingRoute.Complated = true;
+            _routeRepository.CompleteRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+
+
+        public async Task CompleteRouteByDriverAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("Invalid route ID!");
+            }
+            var existingRoute = await _routeRepository.GetRouteByIdAsync(id);
+            if (existingRoute == null)
+            {
+                throw new Exception($"Route with ID {id} not found!");
+            }
+            existingRoute.Complated = true;
+            _routeRepository.CompleteRoute(existingRoute);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+
+
+
+
+
 
 
 

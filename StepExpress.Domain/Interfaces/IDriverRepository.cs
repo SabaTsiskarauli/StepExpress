@@ -12,5 +12,6 @@ namespace StepExpress.Domain.Interfaces
         Task CreateDriverAsync(Driver driver);
         void UpdateDriver(Driver driver);
         void DeleteDriver(Driver driver);
+        Task<bool> LinkUserToDriverAsync(int driverId, string userId);
     }
 }

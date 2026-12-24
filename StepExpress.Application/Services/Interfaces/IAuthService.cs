@@ -14,6 +14,7 @@ namespace StepExpress.Application.Services.Interfaces
         Task<AuthResponseDTO> LoginUser(LoginDTO loginDto);
         Task<AuthResponseDTO> RefreshTokenAsync(RefreshTokenDTO refreshTokenDto);
         Task CreateSuperAdminAsync(SuperAdminDTO superAdminDto);
+        Task<ApplicationUser> GetUserByEmail(UserEmailDTO email);
 
     }
 }
