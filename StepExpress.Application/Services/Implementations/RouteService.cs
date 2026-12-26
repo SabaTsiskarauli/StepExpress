@@ -110,7 +110,8 @@ namespace StepExpress.Application.Services.Implementations
 
 
 
-        public async Task CompleteRouteByDriverAsync(int id)
+
+        public async Task CompleteRouteByDriverAsync(int id, string userId)
         {
             if (id <= 0)
             {
@@ -120,6 +121,10 @@ namespace StepExpress.Application.Services.Implementations
             if (existingRoute == null)
             {
                 throw new Exception($"Route with ID {id} not found!");
+            }
+            if(existingRoute.Driver == null || existingRoute.Driver.ApplicationUserId != userId)
+            {
+                throw new UnauthorizedAccessException("You are not authorized to complete this route.");
             }
             existingRoute.Complated = true;
             _routeRepository.CompleteRoute(existingRoute);

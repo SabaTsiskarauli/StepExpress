@@ -28,6 +28,9 @@ namespace StepExpress.WebAPI.Controllers
 
 
 
+        /// <param name="id">მძღოლის აიდი</param>
+        /// <returns>მოთხოვნილი აიდის შესაბამისი მძღოლი</returns>
+        /// <summary>ამ კონტროლერის გამოძახება მხოლოდ ადმინს შეუძლია</summary>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDriverById(int id)
         {
@@ -38,6 +41,10 @@ namespace StepExpress.WebAPI.Controllers
             }
             return Ok(driver);
         }
+
+
+
+
 
         [HttpPost]
         public async Task<IActionResult> CreateDriver([FromBody] CreateDriverDTO createDriverDTO)
